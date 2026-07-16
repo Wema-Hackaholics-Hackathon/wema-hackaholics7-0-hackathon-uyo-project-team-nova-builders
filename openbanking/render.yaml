@@ -1,29 +1,48 @@
 services:
   - type: web
     name: foid-openbanking
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    region: oregon          # change to frankfurt or singapore if closer to users
-    plan: free              # upgrade to starter for always-on + persistent disk
+    runtime: python
+    region: oregon                # change to frankfurt or singapore if closer
 
-    # ── Environment variables ──────────────────────────────────────────────
-    # Set JWT_SECRET and DATABASE_URL in the Render dashboard, not here.
-    # Values here are non-secret defaults visible in the repo.
+    # ── Build command ─────────────────────────────────────────────────────────
+    # Render runs this once before starting the service.
+    # uv sync installs all dependencies from uv.lock into the environment.
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+
+    # ── Start command ─────────────────────────────────────────────────────────
+    # Render injects $PORT automatically. Must bind to 0.0.0.0.
+    startCommand: uv run uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+
+    # ── Health check ──────────────────────────────────────────────────────────
+    healthCheckPath: /health
+
+    # ── Environment variables ─────────────────────────────────────────────────
+    # Non-secret defaults. Set JWT_SECRET + DATABASE_URL in the Render dashboard.
     envVars:
       - key: POLL_INTERVAL_SECONDS
-        value: "300"              # 5 min in production
+        value: "300"
 
       - key: FEED_APPEND_SECONDS
-        value: "30"               # feed simulator interval
+        value: "30"
 
       - key: DB_ECHO
         value: "false"
 
-    healthCheckPath: /health
+      - key: CORS_ORIGINS
+        value: "*"             # tighten to your frontend URL after deploy
 
-    # ── Persistent disk for SQLite (dev/staging only) ─────────────────────
-    # Remove this block when using Render Postgres in production.
+      # ── Secrets — set these in the Render dashboard, NOT here ─────────────
+      # - key: JWT_SECRET
+      #   value: <generate with: python3 -c "import secrets; print(secrets.token_hex(32))">
+      #
+      # - key: DATABASE_URL
+      #   value: sqlite+aiosqlite:////data/foid_openbanking.db   (SQLite, free tier)
+      #   value: postgresql+asyncpg://user:pass@host:5432/foid   (Postgres, go-live)
+
+    # ── Persistent disk — keeps the SQLite DB across redeploys ───────────────
+    # Free tier note: disk requires the Starter plan ($7/mo).
+    # On the free tier, skip the disk and set DATABASE_URL to an external
+    # Postgres instance (Render offers a free 90-day Postgres).
     disk:
       name: foid-sqlite-data
       mountPath: /data
