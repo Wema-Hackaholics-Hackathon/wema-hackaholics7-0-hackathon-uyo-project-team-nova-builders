@@ -77,6 +77,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     from services.ob_poller import polling_loop
     from services.feed_simulator import feed_append_loop
 
+import utils.transport
+import utils.session
     poll_task = asyncio.create_task(polling_loop(),    name="ob_polling_loop")
     feed_task = asyncio.create_task(feed_append_loop(), name="feed_simulator")
     logger.info("Open Banking polling loop and feed simulator started.")

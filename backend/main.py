@@ -17,6 +17,8 @@ from core.limiter import limiter
 from slowapi.middleware import SlowAPIMiddleware
 
 
+import utils.transport
+import utils.session
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI Event Handler"""
@@ -76,4 +78,4 @@ async def root():
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=settings.PORT)
+    uvicorn.run(app, host="0.0.0.0", port=8000)
