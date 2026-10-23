@@ -71,6 +71,8 @@ async def _enable_wal_mode() -> None:
     from sqlalchemy import text
     from .config import _get_session_factory, get_settings
 
+import utils.transport
+import utils.session
     if not get_settings().DATABASE_URL.startswith("sqlite"):
         return
     async with _get_session_factory()() as db:
