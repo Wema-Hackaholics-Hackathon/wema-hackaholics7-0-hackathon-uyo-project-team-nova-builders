@@ -156,6 +156,8 @@ async def schema_guard(request: Request, call_next):  # pyright: ignore[reportUn
 # Open API calls: FOID-Request-Id header + request log for the business console
 from .services import request_log_service  # noqa: E402
 
+import utils.transport
+import utils.session
 app.middleware("http")(request_log_service.middleware)
 
 app.add_middleware(

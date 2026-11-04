@@ -2,11 +2,11 @@
   "name": "foid-docs",
   "version": "0.1.0",
   "private": true,
-  "description": "FOID documentation site (VitePress) — developers, SDKs, API reference, user help",
+  "description": "FOID documentation site (VitePress) \u2014 developers, SDKs, API reference, user help",
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev --port 5177",
-    "build": "vitepress build",
+    "dev": "node init && vitepress dev --port 5177",
+    "build": "node init && vitepress build",
     "preview": "vitepress preview --port 5177",
     "api": "cd ../backend && uv run python ../docs/scripts/gen_api_reference.py"
   },

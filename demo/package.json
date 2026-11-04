@@ -2,11 +2,11 @@
   "name": "harbor-demo-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Harbor — a pretend business using @foid/react (served by the Python or Node backend)",
+  "description": "Harbor \u2014 a pretend business using @foid/react (served by the Python or Node backend)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node init && vite",
+    "build": "node init && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
